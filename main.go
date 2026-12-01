@@ -17,6 +17,10 @@ func main() {
 		log.Fatalf("config: %v", err)
 	}
 
+	if _, err := parsePrivateKey(cfg.PrivateKey); err != nil {
+		log.Fatalf("PRIVATE_KEY: %v", err)
+	}
+
 	a := &app{cfg: cfg, sessions: newSessionStore()}
 
 	mux := http.NewServeMux()
