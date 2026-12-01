@@ -17,7 +17,10 @@ func main() {
 		log.Fatalf("config: %v", err)
 	}
 
+	a := &app{cfg: cfg, sessions: newSessionStore()}
+
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /login", a.handleLogin)
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		fmt.Fprint(w, `<h1>Fayda demo</h1><a href="/login">Sign in with Fayda</a>`)
