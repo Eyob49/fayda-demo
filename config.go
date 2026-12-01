@@ -12,6 +12,8 @@ type Config struct {
 	TokenEndpoint         string
 	UserinfoEndpoint      string
 	PrivateKey            string
+	DiscoveryURL          string
+	Issuer                string
 }
 
 func loadConfig() (Config, error) {
@@ -22,6 +24,8 @@ func loadConfig() (Config, error) {
 		TokenEndpoint:         os.Getenv("TOKEN_ENDPOINT"),
 		UserinfoEndpoint:      os.Getenv("USERINFO_ENDPOINT"),
 		PrivateKey:            os.Getenv("PRIVATE_KEY"),
+		DiscoveryURL:          os.Getenv("DISCOVERY_URL"),
+		Issuer:                os.Getenv("ISSUER"),
 	}
 
 	required := map[string]string{

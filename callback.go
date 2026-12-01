@@ -5,6 +5,7 @@ import (
 	"crypto/subtle"
 	"encoding/json"
 	"fmt"
+	"html/template"
 	"io"
 	"log"
 	"net/http"
@@ -123,7 +124,28 @@ func (a *app) handleCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	fmt.Fprintf(w, "Token exchange succeeded.\ntoken_type: %s\nexpires_in: %d seconds\n",
-		tokens.TokenType, tokens.ExpiresIn)
+	info, err := a.completeSignIn(r.Context(), tokens, sess.Nonce)
+	if err != nil {
+		log.Printf("completing sign-in failed: %v", err)
+		http.Error(w, "sign-in failed", http.StatusBadGateway)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	resultTmpl.Execute(w, struct{ Name, Email, Sub string }{
+		Name:  claimString(info, "name"),
+		Email: claimString(info, "email"),
+		Sub:   claimString(info, "sub"),
+	})
 }
+
+func claimString(m map[string]any, key string) string {
+	s, _ := m[key].(string)
+	return s
+}
+
+var resultTmpl = template.Must(template.New("result").Parse(`<h1>Signed in with Fayda</h1>
+<p>Name: {{.Name}}</p>
+<p>Email: {{.Email}}</p>
+<p>Subject (sub): {{.Sub}}</p>
+<p><a href="/">Back</a></p>`))
