@@ -29,6 +29,7 @@ func main() {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		fmt.Fprint(w, `<h1>Fayda demo</h1><a href="/login">Sign in with Fayda</a>`)
 	})
+	mux.HandleFunc("GET /callback", a.handleCallback)
 
 	log.Printf("listening on :3000 (redirect URI: %s)", cfg.RedirectURI)
 	log.Fatal(http.ListenAndServe(":3000", mux))

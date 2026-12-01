@@ -4,6 +4,7 @@ import (
 	"crypto/rsa"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/big"
 	"strings"
@@ -79,13 +80,15 @@ func generateClientAssertion(clientID, tokenEndpoint, privateKeyB64 string) (str
 		return "", fmt.Errorf("private key: %w", err)
 	}
 
+	priv, ok := jwk.Key.(*rsa.PrivateKey)
+	if !ok {
+		return "", errors.New("private key is not an RSA key")
+	}
+
 	signer, err := jose.NewSigner(
-		jose.SigningKey{Algorithm: jose.RS256, Key: jwk},
+		jose.SigningKey{Algorithm: jose.RS256, Key: priv},
 		(&jose.SignerOptions{}).WithType("JWT"),
 	)
-	if err != nil {
-		return "", fmt.Errorf("creating signer: %w", err)
-	}
 
 	jti, err := randomString(16)
 	if err != nil {
